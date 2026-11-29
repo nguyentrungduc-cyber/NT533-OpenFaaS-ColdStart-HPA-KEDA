@@ -52,3 +52,17 @@ kubectl get nodes -o wide
 # Kỳ vọng: 1 control-plane + 3 worker, STATUS = Ready,
 # INTERNAL-IP = 192.168.243.10 / .11 / .12 / .13
 ```
+
+## Registry nội bộ cho node (chuẩn bị cho nâng cấp tự deploy function)
+
+Node k3s dùng containerd nên không tự kéo được image từ registry trong cluster. Chạy trên
+**từng node** (cần sudo), lần lượt, đợi node Ready rồi mới sang node kế:
+
+```bash
+sudo ./k3s-setup/setup-registry-mirror.sh             # chỉ ghi /etc/rancher/k3s/registries.yaml
+sudo ./k3s-setup/setup-registry-mirror.sh --restart   # ghi file rồi restart k3s / k3s-agent
+```
+
+Chưa restart thì file chưa có tác dụng, nên có thể ghi file trước và restart sau (ví dụ sau khi
+đo xong). Script từ chối ghi đè nếu `registries.yaml` đã có nội dung khác. Registry (namespace
+`platform`) phải ghim `clusterIP: 10.43.31.207`; registry chưa được commit trong repo này.
